@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  email         String              @unique
+  password      String
+  phone         String?
+  walletBalance Float               @default(0.0)
+  role          String              @default("USER") // USER, ADMIN
+  status        String              @default("ACTIVE") // ACTIVE, BLOCKED
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  orders        SmmOrder[]
+  deposits      Deposit[]
+  transactions  WalletTransaction[]
+  purchasedAccounts DigitalAccount[]
+}
+
+model SmmService {
+  id              Int        @id @default(autoincrement())
+  sizzleServiceId String     @unique
+  name            String
+  category        String
+  description     String?
+  providerPrice   Float      // price per 1000
+  sellingPrice    Float      // price per 1000
+  minQuantity     Int
+  maxQuantity     Int
+  status          String     @default("ACTIVE") // ACTIVE, HIDDEN
+  createdAt       DateTime   @default(now())
+  orders          SmmOrder[]
+}
+
+model SmmOrder {
+  id              Int        @id @default(autoincrement())
+  userId          Int
+  serviceId       Int
+  providerOrderId String?    // Sizzle order ID after placing
+  link            String
+  quantity        Int
+  amount          Float      // Total amount deducted
+  status          String     @default("PENDING") // PENDING, PROCESSING, COMPLETED, CANCELLED, REFUNDED
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service         SmmService @relation(fields: [serviceId], references: [id])
+}
+
+model Deposit {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  amount        Float
+  transactionId String   @unique
+  screenshot    String?  // Base64 string or file path for verification
+  status        String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DigitalAccount {
+  id          Int       @id @default(autoincrement())
+  platform    String    // Instagram, TikTok, YouTube, Twitter
+  accountType String    // e.g., "5k Followers", "Aged 2019"
+  description String?
+  price       Float
+  credentials String    // Account login details (delivered on purchase)
+  status      String    @default("AVAILABLE") // AVAILABLE, SOLD
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  buyerId     Int?      // ID of user who purchased it
+  buyer       User?     @relation(fields: [buyerId], references: [id])
+  soldAt      DateTime?
+}
+
+model WalletTransaction {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  amount      Float    // Positive for credit (+), Negative for debit (-)
+  type        String   // DEPOSIT, SMM_ORDER, ACCOUNT_PURCHASE, REFUND, MANUAL_ADJUSTMENT
+  reference   String?  // Order ID or Deposit ID
+  description String
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
