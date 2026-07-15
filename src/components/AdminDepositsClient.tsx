@@ -2,15 +2,15 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  Check, 
-  X, 
-  ExternalLink, 
-  FileImage, 
-  Search, 
-  AlertCircle, 
-  CheckCircle2, 
-  Clock, 
+import {
+  Check,
+  X,
+  ExternalLink,
+  FileImage,
+  Search,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
   XCircle,
   Eye
 } from "lucide-react";
@@ -36,13 +36,13 @@ interface AdminDepositsClientProps {
 
 export default function AdminDepositsClient({ pending, resolved }: AdminDepositsClientProps) {
   const router = useRouter();
-  
-  const [approvePendingId, setApprovePendingId] = useState<number | null>(null);
-  const [rejectPendingId, setRejectPendingId] = useState<number | null>(null);
+
+  const [approvePendingId, setApprovePendingId] = useState<string | null>(null);
+  const [rejectPendingId, setRejectPendingId] = useState<string | null>(null);
 
   // Search filter
   const [searchQuery, setSearchQuery] = useState("");
-  
+
   // Lightbox screenshot viewer state
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
@@ -50,7 +50,7 @@ export default function AdminDepositsClient({ pending, resolved }: AdminDeposits
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const handleApprove = (id: number) => {
+  const handleApprove = (id: string) => {
     setError(null);
     setSuccess(null);
     setApprovePendingId(id);
@@ -68,7 +68,7 @@ export default function AdminDepositsClient({ pending, resolved }: AdminDeposits
     });
   };
 
-  const handleReject = (id: number) => {
+  const handleReject = (id: string) => {
     setError(null);
     setSuccess(null);
     setRejectPendingId(id);
@@ -250,11 +250,10 @@ export default function AdminDepositsClient({ pending, resolved }: AdminDeposits
                     </td>
                     <td className="py-3">
                       <span
-                        className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 font-bold text-[9px] uppercase tracking-wider ${
-                          dep.status === "APPROVED"
-                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                            : "bg-red-500/10 text-red-400 border border-red-500/20"
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 font-bold text-[9px] uppercase tracking-wider ${dep.status === "APPROVED"
+                          ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                          : "bg-red-500/10 text-red-400 border border-red-500/20"
+                          }`}
                       >
                         {dep.status === "APPROVED" ? <CheckCircle2 size={10} /> : <XCircle size={10} />}
                         <span>{dep.status}</span>

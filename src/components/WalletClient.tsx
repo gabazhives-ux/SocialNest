@@ -2,14 +2,14 @@
 
 import { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { 
-  Wallet, 
-  Copy, 
-  Check, 
-  UploadCloud, 
-  History, 
-  Clock, 
-  CheckCircle2, 
+import {
+  Wallet,
+  Copy,
+  Check,
+  UploadCloud,
+  History,
+  Clock,
+  CheckCircle2,
   XCircle,
   FileImage,
   ArrowUpRight,
@@ -22,7 +22,7 @@ interface Deposit {
   id: string;
   amount: number;
   transactionId: string;
-  receiptImage: string;
+  receiptImage: string | null;
   status: string;
   createdAt: Date;
 }
@@ -44,15 +44,15 @@ interface WalletClientProps {
 export default function WalletClient({ deposits, transactions }: WalletClientProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<"deposits" | "tx">("deposits");
-  
+
   // Form State
   const [amount, setAmount] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
-  
+
   // Feedback
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -114,10 +114,10 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      
+
       {/* Left Column: Transfer Instructions & Form */}
       <div className="lg:col-span-5 space-y-6">
-        
+
         {/* OPay bank details */}
         <div className="bg-brand-navy-light border border-white/5 p-6 rounded-2xl space-y-4">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -133,7 +133,7 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
               <span className="text-slate-500 font-medium">Bank Name</span>
               <span className="text-white font-bold">{accountDetails.bank}</span>
             </div>
-            
+
             <div className="flex justify-between items-center text-xs border-t border-white/5 pt-3">
               <span className="text-slate-500 font-medium">Account Name</span>
               <span className="text-white font-bold">{accountDetails.name}</span>
@@ -179,7 +179,7 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
           )}
 
           <form onSubmit={handleDepositSubmit} className="space-y-4">
-            
+
             {/* Amount */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -216,7 +216,7 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
               <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Receipt Screenshot
               </label>
-              
+
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className="border-2 border-dashed border-white/10 rounded-lg p-5 flex flex-col items-center justify-center cursor-pointer hover:border-brand-emerald/40 transition-colors bg-brand-navy/30"
@@ -228,7 +228,7 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
                   accept="image/*"
                   className="hidden"
                 />
-                
+
                 {receiptFile ? (
                   <div className="flex flex-col items-center gap-2">
                     <FileImage className="h-8 w-8 text-brand-emerald" />
@@ -268,7 +268,7 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
 
       {/* Right Column: History Tracking tabs */}
       <div className="lg:col-span-7 bg-brand-navy-light border border-white/5 rounded-2xl p-6 space-y-6">
-        
+
         {/* Tab triggers */}
         <div className="flex justify-between items-center border-b border-white/5 pb-4">
           <h3 className="font-bold text-white flex items-center gap-2">
@@ -279,21 +279,19 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
           <div className="flex gap-2">
             <button
               onClick={() => setActiveTab("deposits")}
-              className={`rounded px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all ${
-                activeTab === "deposits"
+              className={`rounded px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all ${activeTab === "deposits"
                   ? "bg-brand-emerald text-brand-navy-dark"
                   : "text-slate-400 hover:text-white"
-              }`}
+                }`}
             >
               Deposits
             </button>
             <button
               onClick={() => setActiveTab("tx")}
-              className={`rounded px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all ${
-                activeTab === "tx"
+              className={`rounded px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-all ${activeTab === "tx"
                   ? "bg-brand-emerald text-brand-navy-dark"
                   : "text-slate-400 hover:text-white"
-              }`}
+                }`}
             >
               Transactions
             </button>
@@ -329,24 +327,27 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
                           {dep.transactionId}
                         </td>
                         <td className="py-4 font-mono text-slate-400">
-                          <a
-                            href={dep.receiptImage}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-brand-emerald hover:underline"
-                          >
-                            View Receipt
-                          </a>
+                          {dep.receiptImage ? (
+                            <a
+                              href={dep.receiptImage ?? undefined}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-brand-emerald hover:underline"
+                            >
+                              View Receipt
+                            </a>
+                          ) : (
+                            <span className="text-slate-600 italic">No receipt</span>
+                          )}
                         </td>
                         <td className="py-4">
                           <span
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold text-[10px] uppercase tracking-wider ${
-                              dep.status === "APPROVED"
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold text-[10px] uppercase tracking-wider ${dep.status === "APPROVED"
                                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                 : dep.status === "PENDING"
-                                ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                                : "bg-red-500/10 text-red-400 border border-red-500/20"
-                            }`}
+                                  ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                                  : "bg-red-500/10 text-red-400 border border-red-500/20"
+                              }`}
                           >
                             {dep.status === "APPROVED" && <CheckCircle2 size={10} />}
                             {dep.status === "PENDING" && <Clock size={10} />}
@@ -392,11 +393,10 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
                         </td>
                         <td className="py-4">
                           <span
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold text-[10px] uppercase tracking-wider ${
-                              tx.amount >= 0
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold text-[10px] uppercase tracking-wider ${tx.amount >= 0
                                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                 : "bg-red-500/10 text-red-400 border border-red-500/20"
-                            }`}
+                              }`}
                           >
                             {tx.amount >= 0 ? <ArrowDownLeft size={10} /> : <ArrowUpRight size={10} />}
                             <span>{tx.type}</span>
@@ -406,9 +406,8 @@ export default function WalletClient({ deposits, transactions }: WalletClientPro
                           {new Date(tx.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                         </td>
                         <td
-                          className={`py-4 text-right font-black ${
-                            tx.amount >= 0 ? "text-brand-emerald" : "text-red-400"
-                          }`}
+                          className={`py-4 text-right font-black ${tx.amount >= 0 ? "text-brand-emerald" : "text-red-400"
+                            }`}
                         >
                           {tx.amount >= 0 ? "+" : ""}
                           ₦{tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}

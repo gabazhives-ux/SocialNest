@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminServicesPage() {
   // Query Sizzle Social SMM API provider wallet balance
   const balanceRes = await SizzleApi.getBalance();
-  const sizzleBalance = balanceRes.balance || 0.0;
+  const sizzleBalance = Number(balanceRes.balance ?? 0);
 
   // Query all local services in the database
   const services = await prisma.smmService.findMany({
@@ -26,7 +26,7 @@ export default async function AdminServicesPage() {
         </p>
       </div>
 
-      <AdminServicesClient 
+      <AdminServicesClient
         services={services.map(s => ({
           id: s.id,
           sizzleServiceId: s.sizzleServiceId,
@@ -37,8 +37,8 @@ export default async function AdminServicesPage() {
           providerPrice: s.providerPrice,
           sellingPrice: s.sellingPrice,
           status: s.status,
-        }))} 
-        sizzleBalance={sizzleBalance} 
+        }))}
+        sizzleBalance={sizzleBalance}
       />
     </div>
   );
