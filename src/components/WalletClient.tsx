@@ -19,7 +19,7 @@ import {
 import { createDepositAction } from "@/app/actions/deposits";
 
 interface Deposit {
-  id: number;
+  id: string;
   amount: number;
   transactionId: string;
   receiptImage: string;

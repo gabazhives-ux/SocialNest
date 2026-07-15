@@ -17,10 +17,10 @@ import {
 import { approveDepositAction, rejectDepositAction } from "@/app/actions/admin";
 
 interface Deposit {
-  id: number;
+  id: string;
   amount: number;
   transactionId: string;
-  screenshot: string | null;
+  receiptImage: string | null;
   status: string;
   createdAt: Date;
   user: {
@@ -167,7 +167,7 @@ export default function AdminDepositsClient({ pending, resolved }: AdminDeposits
                     </td>
                     <td className="px-4 py-4">
                       <button
-                        onClick={() => setLightboxImage(dep.screenshot || "")}
+                        onClick={() => setLightboxImage(dep.receiptImage || "")}
                         className="inline-flex items-center gap-1.5 rounded bg-brand-emerald/10 border border-brand-emerald/20 px-2.5 py-1 text-[10px] font-bold text-brand-emerald hover:bg-brand-emerald hover:text-brand-navy-dark transition-all"
                       >
                         <Eye size={10} />
@@ -242,7 +242,7 @@ export default function AdminDepositsClient({ pending, resolved }: AdminDeposits
                     <td className="py-3 font-mono text-slate-400">{dep.transactionId}</td>
                     <td className="py-3">
                       <button
-                        onClick={() => setLightboxImage(dep.screenshot || "")}
+                        onClick={() => setLightboxImage(dep.receiptImage || "")}
                         className="text-brand-emerald hover:underline text-[10px] font-bold"
                       >
                         Open Screenshot

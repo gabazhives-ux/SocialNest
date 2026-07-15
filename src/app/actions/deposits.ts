@@ -38,7 +38,7 @@ export async function createDepositAction(
 
   try {
     // Check if transaction ID has already been submitted
-    const existingDeposit = await prisma.deposit.findUnique({
+    const existingDeposit = await prisma.deposit.findFirst({
       where: { transactionId: transactionId.trim() },
     });
 

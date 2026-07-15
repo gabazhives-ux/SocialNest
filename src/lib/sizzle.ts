@@ -1,6 +1,6 @@
 /**
- * Sizzle Social SMM API Client Helper
- * Endpoint: https://app.sizzlesocial.ng/api/v1
+ * NigeriaSMM API Client Helper
+ * Endpoint: https://nigeriasmm.com/api/v2
  * Method: POST (Form Data / URL Encoded)
  */
 
@@ -35,9 +35,9 @@ export interface SizzleBalanceResponse {
   error?: string;
 }
 
-const API_URL = "https://app.sizzlesocial.ng/api/v1";
+const API_URL = "https://nigeriasmm.com/api/v2";
 
-// Helper to make requests to the Sizzle API
+// Helper to make requests to the NigeriaSMM API
 async function sizzleRequest<T>(params: Record<string, string>): Promise<T> {
   const apiKey = process.env.SIZZLE_API_KEY;
 
@@ -65,23 +65,23 @@ async function sizzleRequest<T>(params: Record<string, string>): Promise<T> {
     });
 
     if (!response.ok) {
-      throw new Error(`Sizzle API HTTP error: ${response.status} ${response.statusText}`);
+      throw new Error(`NigeriaSMM API HTTP error: ${response.status} ${response.statusText}`);
     }
 
     const data = await response.json();
     return data as T;
   } catch (error) {
-    console.error("Sizzle API Request Error:", error);
+    console.error("NigeriaSMM API Request Error:", error);
     // If live API fails due to network or invalid key, we can provide a graceful mock fallback
     // so the platform doesn't crash during testing.
     return mockSizzleRequest<T>(params);
   }
 }
 
-// Mock implementation for development / testing without a live Sizzle key
+// Mock implementation for development / testing without a live NigeriaSMM key
 function mockSizzleRequest<T>(params: Record<string, string>): Promise<T> {
   const action = params.action;
-  console.log(`[Sizzle API MOCK] Action: ${action}`, params);
+  console.log(`[NigeriaSMM API MOCK] Action: ${action}`, params);
 
   switch (action) {
     case "services":

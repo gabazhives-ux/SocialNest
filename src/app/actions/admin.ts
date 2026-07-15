@@ -148,7 +148,7 @@ export async function toggleServiceStatusAction(
 /**
  * 4. Approve Manual Wallet Deposit Screenshot
  */
-export async function approveDepositAction(depositId: number): Promise<AdminActionResponse> {
+export async function approveDepositAction(depositId: string): Promise<AdminActionResponse> {
   try {
     await verifyAdminOrThrow();
 
@@ -210,7 +210,7 @@ export async function approveDepositAction(depositId: number): Promise<AdminActi
 /**
  * 5. Reject Manual Wallet Deposit
  */
-export async function rejectDepositAction(depositId: number): Promise<AdminActionResponse> {
+export async function rejectDepositAction(depositId: string): Promise<AdminActionResponse> {
   try {
     await verifyAdminOrThrow();
 
